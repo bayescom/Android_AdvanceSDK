@@ -5,6 +5,7 @@ import android.text.TextUtils;
 
 import com.advance.advancelib.BuildConfig;
 import com.advance.custom.AdvanceCustomInit;
+import com.advance.inspection.AdvanceMaterialInspectionGlobal;
 import com.advance.itf.AdvancePrivacyController;
 import com.advance.model.AdvanceLogLevel;
 import com.advance.net.AdvanceSdkConfigManager;
@@ -98,6 +99,10 @@ public class AdvanceSDK {
 
             //跟踪activity信息
             ActivityTracker.getInstance().initialize(context);
+
+            //素材巡检：初始化全局持有层（appContext / 磁盘队列 / pHash 去重）。
+            //巡检默认关闭（enable=0），此处只做无副作用的对象准备，不影响广告链路。
+            AdvanceMaterialInspectionGlobal.init(context);
         } catch (Throwable e) {
 
         }

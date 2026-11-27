@@ -624,6 +624,14 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
         return adContainer;
     }
 
+    /**
+     * 素材巡检专用：固定返回真实广告容器 adRealContainer。
+     * 与 getAdContainer() 的区别：不受 onlyMercuryLogoShow 影响，不会把媒体自定义 logo 区截进去。
+     */
+    public ViewGroup getAdRealContainerForInspection() {
+        return adRealContainer;
+    }
+
     @Override
     public TextView getSkipView() {
         return skipView;
