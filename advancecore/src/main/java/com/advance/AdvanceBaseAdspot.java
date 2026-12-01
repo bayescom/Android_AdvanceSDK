@@ -1746,11 +1746,19 @@ public abstract class AdvanceBaseAdspot implements BaseSetting, RenderEvent {
             if (supplier != null && supplier.useCachedSDK) {
                 b.cachedReqId(supplier.advanceReqID); // Q3：取 advanceReqID，非缓存省略
             }
-            // 自渲染素材链接短路：优先取渠道素材图/视频定帧图，有则不截图
-            String sourceUrls = resolveSourceImageUrls(adapter);
-            if (sourceUrls != null && sourceUrls.length() > 0) {
-                b.sourceImageUrls(sourceUrls);
-            } else if (adapter != null) {
+            // 自渲染：视频广告（isVideo）即使有素材链接也强制走截屏（定帧图不代表真实视频画面）
+            AdvanceRFADData dc = adapter != null ? adapter.dataConverter : null;
+            boolean selfRenderVideo = dc != null && dc.isVideo();
+            b.isSelfRender(dc != null);
+            b.selfRenderVideo(selfRenderVideo);
+            if (!selfRenderVideo) {
+                // 非视频自渲染：素材链接短路（有 url 则不截图）
+                String sourceUrls = resolveSourceImageUrls(adapter);
+                if (sourceUrls != null && sourceUrls.length() > 0) {
+                    b.sourceImageUrls(sourceUrls);
+                }
+            }
+            if (adapter != null) {
                 // 开屏真实广告区（v0.3：固定 adRealContainer）；模板信息流用 expressView
                 b.captureView(resolveCaptureView(adapter));
             }
@@ -2654,8 +2662,19 @@ public abstract class AdvanceBaseAdspot implements BaseSetting, RenderEvent {
         }
     }
 
+    /** 素材巡检：通知视频巡检会话本广告位已关闭/销毁（子类关闭回调与 destroy 共用的统一入口）。 */
+    protected final void notifyInspectionAdClosed() {
+        try {
+            com.advance.inspection.AdvanceMaterialInspectionVideoSession.onAdClosed(getAdvanceId());
+        } catch (Throwable t) {
+            BYCatch.onCaught(t, false, BYCatch.LEVEL_WARN);
+        }
+    }
+
     public void destroy() {
         try {
+            // 素材巡检：统一销毁兜底，终止所有活跃视频巡检会话
+            com.advance.inspection.AdvanceMaterialInspectionVideoSession.onDestroyAll();
             //遍历调用销毁
             if (supplierAdapters != null && supplierAdapters.size() > 0) {
                 for (String key : supplierAdapters.keySet()) {

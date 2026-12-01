@@ -84,7 +84,14 @@ public final class AdvanceMaterialInspectionTrigger {
                 @Override
                 public void run() {
                     LogUtil.devDebug(TAG + "delay elapsed, start session: reqId=" + snapshot.requestId);
-                    AdvanceMaterialInspectionSession.captureAndEnqueue(context, snapshot, hostActivity);
+                    // 有 source-url 链接（自渲染非视频）：走单帧链接短路；
+                    // 其余（含自渲染视频、开屏/信息流/激励等）统一走 VideoSession，
+                    // 由首帧视图树的播放器组件判定是视频多帧还是图片单帧。
+                    if (snapshot.sourceImageUrls != null && snapshot.sourceImageUrls.length() > 0) {
+                        AdvanceMaterialInspectionSession.captureAndEnqueue(context, snapshot, hostActivity);
+                    } else {
+                        AdvanceMaterialInspectionVideoSession.start(context, snapshot, hostActivity);
+                    }
                 }
             }, delay);
         } catch (Throwable e) {

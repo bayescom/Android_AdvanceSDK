@@ -136,6 +136,7 @@ public class AdvanceRenderFeed extends AdvanceBaseAdspot implements AdvanceRFBri
 
     @Override
     public void adapterDidClose(SdkSupplier sdkSupplier) {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
 //返回时保证在主线程
         try {
             BYThreadUtil.switchMainThread(new BYBaseCallBack() {

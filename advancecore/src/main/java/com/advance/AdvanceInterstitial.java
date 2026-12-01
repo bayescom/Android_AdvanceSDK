@@ -157,6 +157,7 @@ public class AdvanceInterstitial extends AdvanceBaseAdspot implements Interstiti
     }
 
     public void adapterDidClosed() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override
             public void call() {

@@ -8,6 +8,7 @@ import com.bayes.sdk.basic.util.BYCatch;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -104,6 +105,22 @@ public final class AdvanceMaterialInspectionDeduplicator {
         Iterator<Long> it = fingerprints.keySet().iterator();
         while (it.hasNext()) {
             if (hammingDistance(hash, it.next()) <= DEFAULT_HAMMING_THRESHOLD) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 会话内帧间去重：判断 hash 是否与给定 hash 集合中任一高度相似。
+     * 与全局 fingerprints 隔离，仅用于一次巡检会话的多帧互比（不写全局库）。
+     */
+    static boolean isSimilarToHashes(long hash, List<Long> hashes) {
+        if (hash == Long.MIN_VALUE || hashes == null || hashes.isEmpty()) {
+            return false;
+        }
+        for (Long h : hashes) {
+            if (h != null && hammingDistance(hash, h) <= DEFAULT_HAMMING_THRESHOLD) {
                 return true;
             }
         }

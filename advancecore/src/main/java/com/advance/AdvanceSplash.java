@@ -516,6 +516,7 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
 
     @Override
     public void adapterDidSkip() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         jumpType = SplashJumpType.TYPE_CLICK_SKIP;
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override
@@ -534,11 +535,13 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
 
     @Override
     public void adapterDidQuit() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         adapterDidFailed(AdvanceError.parseErr(AdvanceError.ERROR_CSJ_SKIP));
     }
 
     @Override
     public void adapterDidTimeOver() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         jumpType = SplashJumpType.TYPE_TIME_OVER;
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override

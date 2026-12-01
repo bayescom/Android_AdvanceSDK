@@ -40,10 +40,6 @@ public final class AdvanceMaterialInspectionSession {
     private final AdvanceMaterialInspectionSnapshot snapshot;
     private final Object hostActivity;
     private volatile boolean ended;
-    /** 解析取图视图时确定的所属 Activity（供 PixelCopy 用，避免从 view 反查失败） */
-    private Activity captureActivity;
-    /** 取图视图解析失败的具体原因（current_null / current_is_host / window_null），仅诊断用 */
-    private String captureFailReason;
 
     private AdvanceMaterialInspectionSession(Context context,
                                              AdvanceMaterialInspectionSnapshot snapshot,
@@ -59,6 +55,68 @@ public final class AdvanceMaterialInspectionSession {
         AdvanceMaterialInspectionSession session =
                 new AdvanceMaterialInspectionSession(context, snapshot, hostActivity);
         session.run();
+    }
+
+    /** 单帧取图结果回调（主线程）。bitmap 为 null 时 reason 说明原因；layers 为视图树视频层判定。 */
+    public interface FrameCallback {
+        void onFrame(Bitmap bitmap, String layers, String reason);
+    }
+
+    /**
+     * 复用能力：主线程解析视图 + 异步取图，回调带回视频层判定。
+     * 单帧路径（{@link #run()}）与多帧路径（VideoSession）共用本方法，保证取图逻辑唯一。
+     */
+    static void captureOneFrame(final AdvanceMaterialInspectionSnapshot snapshot,
+                                final Object hostActivity, final FrameCallback callback) {
+        BYThreadUtil.switchMainThread(new BYBaseCallBack() {
+            @Override
+            public void call() {
+                View target = resolveViewForCapture(snapshot, hostActivity);
+                if (target == null) {
+                    callback.onFrame(null, "", "view_unavailable");
+                    return;
+                }
+                final String layers = AdvanceMaterialCapture.describeVideoLayers(target);
+                final Activity activity = resolveCaptureActivity(snapshot, hostActivity, target);
+                AdvanceMaterialCapture.captureAsync(activity, target,
+                        new AdvanceMaterialCapture.CaptureCallback() {
+                            @Override
+                            public void onCaptured(Bitmap bitmap, String reason) {
+                                callback.onFrame(bitmap, layers, reason);
+                            }
+                        });
+            }
+        });
+    }
+
+    /**
+     * 静态视图解析（供 captureOneFrame 用），返回 null 表示拿不到。
+     * 注：拿不到独立广告 Activity（如 Dialog/浮层形态，current 仍是宿主）时不兜底截宿主，
+     * 否则会截到纯宿主页面产生假样本，宁可失败跳过。
+     */
+    private static View resolveViewForCapture(AdvanceMaterialInspectionSnapshot snapshot, Object hostActivity) {
+        if (snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.INTERSTITIAL
+                || snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.REWARD_VIDEO
+                || snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.FULL_SCREEN_VIDEO) {
+            Activity current = ActivityTracker.getInstance().getCurrentActivity();
+            if (current == null || current == hostActivity) {
+                return null;
+            }
+            Window w = current.getWindow();
+            return w == null ? null : w.getDecorView();
+        }
+        return snapshot.captureView;
+    }
+
+    /** 静态取图所属 Activity 解析。 */
+    private static Activity resolveCaptureActivity(AdvanceMaterialInspectionSnapshot snapshot,
+                                                   Object hostActivity, View target) {
+        if (snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.INTERSTITIAL
+                || snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.REWARD_VIDEO
+                || snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.FULL_SCREEN_VIDEO) {
+            return ActivityTracker.getInstance().getCurrentActivity();
+        }
+        return AdvanceUtil.getActivityFromView(target);
     }
 
     private void run() {
@@ -81,54 +139,31 @@ public final class AdvanceMaterialInspectionSession {
                 return;
             }
 
-            // 主线程解析视图 + 异步取图（PixelCopy 保证视频画面）
-            BYThreadUtil.switchMainThread(new BYBaseCallBack() {
+            // 主线程解析视图 + 异步取图（复用 captureOneFrame，PixelCopy 保证视频画面）
+            captureOneFrame(snapshot, hostActivity, new FrameCallback() {
                 @Override
-                public void call() {
-                    try {
-                        if (ended) {
-                            return;
+                public void onFrame(Bitmap bitmap, String layers, String reason) {
+                    if (ended) {
+                        if (bitmap != null && !bitmap.isRecycled()) {
+                            bitmap.recycle();
                         }
-                        final View target = resolveCaptureView();
-                        if (target == null) {
-                            LogUtil.devDebug(TAG + "skip: view_unavailable, sample=" + sampleId
-                                    + ", adType=" + snapshot.adType
-                                    + ", why=" + captureFailReason
-                                    + ", current=" + describeCurrentActivity()
-                                    + ", host=" + describeActivity(hostActivity)
-                                    + ", stack=" + describeActivityStack()
-                                    + ", hostState=" + describeHostState()
-                                    + ", hostTree=" + describeHostTree());
-                            return;
-                        }
-                        LogUtil.devDebug(TAG + "view resolved: sample=" + sampleId
-                                + ", view=" + target.getClass().getSimpleName()
-                                + ", size=" + target.getWidth() + "x" + target.getHeight()
-                                + ", layers=" + AdvanceMaterialCapture.describeVideoLayers(target));
-                        AdvanceMaterialCapture.captureAsync(captureActivity, target,
-                                new AdvanceMaterialCapture.CaptureCallback() {
-                                    @Override
-                                    public void onCaptured(Bitmap bitmap, String reason) {
-                                        if (ended) {
-                                            if (bitmap != null && !bitmap.isRecycled()) {
-                                                bitmap.recycle();
-                                            }
-                                            return;
-                                        }
-                                        if (bitmap == null) {
-                                            LogUtil.devDebug(TAG + "session end (no bitmap): sample="
-                                                    + sampleId + ", reason=" + reason);
-                                            return;
-                                        }
-                                        LogUtil.devDebug(TAG + "captured: sample=" + sampleId
-                                                + ", bitmap=" + bitmap.getWidth() + "x" + bitmap.getHeight()
-                                                + (reason != null ? ", note=" + reason : ""));
-                                        processAndEnqueueAsync(sampleId, bitmap);
-                                    }
-                                });
-                    } catch (Throwable e) {
-                        BYCatch.onCaught(e, false, BYCatch.LEVEL_WARN);
+                        return;
                     }
+                    if (bitmap == null) {
+                        LogUtil.devDebug(TAG + "skip: view_unavailable, sample=" + sampleId
+                                + ", why=" + reason + ", adType=" + snapshot.adType
+                                + ", current=" + describeCurrentActivity()
+                                + ", host=" + describeActivity(hostActivity)
+                                + ", stack=" + describeActivityStack()
+                                + ", hostState=" + describeHostState()
+                                + ", hostTree=" + describeHostTree());
+                        return;
+                    }
+                    LogUtil.devDebug(TAG + "captured: sample=" + sampleId
+                            + ", bitmap=" + bitmap.getWidth() + "x" + bitmap.getHeight()
+                            + ", layers=" + layers
+                            + (reason != null ? ", note=" + reason : ""));
+                    processAndEnqueueAsync(sampleId, bitmap);
                 }
             });
         } catch (Throwable e) {
@@ -177,35 +212,6 @@ public final class AdvanceMaterialInspectionSession {
         } catch (Throwable e) {
             BYCatch.onCaught(e, false, BYCatch.LEVEL_WARN);
         }
-    }
-
-    /** 按广告类型解析取图视图（主线程），同时记录所属 Activity 供 PixelCopy 使用。 */
-    private View resolveCaptureView() {
-        if (snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.INTERSTITIAL
-                || snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.REWARD_VIDEO
-                || snapshot.adType == AdvanceMaterialInspectionSnapshot.AdType.FULL_SCREEN_VIDEO) {
-            // 独立 Activity：取当前广告 Activity 的 decorView（须不是宿主）
-            Activity current = ActivityTracker.getInstance().getCurrentActivity();
-            if (current == null) {
-                captureFailReason = "current_null";
-                return null;
-            }
-            if (current == hostActivity) {
-                captureFailReason = "current_is_host";
-                return null;
-            }
-            captureActivity = current;
-            Window w = current.getWindow();
-            if (w == null) {
-                captureFailReason = "window_null";
-                return null;
-            }
-            return w.getDecorView();
-        }
-        // 开屏/信息流/banner：由调用方在快照里传入的 captureView（弱引用在此简化为直接引用，会话短生命周期）
-        View v = snapshot.captureView;
-        captureActivity = v == null ? null : AdvanceUtil.getActivityFromView(v);
-        return v;
     }
 
     /** 诊断：当前 ActivityTracker 记录的 Activity 类名（排查 view_unavailable 用）。 */
@@ -342,6 +348,12 @@ public final class AdvanceMaterialInspectionSession {
     }
 
     private JSONObject buildMeta(String sampleId, AdvanceMaterialCapture.Result processed) {
+        return buildMeta(sampleId, snapshot, processed);
+    }
+
+    /** 静态版 meta 构造（供 VideoSession 复用）。 */
+    static JSONObject buildMeta(String sampleId, AdvanceMaterialInspectionSnapshot snapshot,
+                                AdvanceMaterialCapture.Result processed) {
         JSONObject meta = new JSONObject();
         try {
             meta.put("sample_id", sampleId);
@@ -356,14 +368,6 @@ public final class AdvanceMaterialInspectionSession {
                 meta.put("cached_reqid", snapshot.cachedReqId); // 非缓存省略字段（Q3）
             }
             meta.put("exposure_timestamp", snapshot.exposureTimestamp);
-//            if (processed != null) {
-//                meta.put("capture_stage", "screenshot");
-//                meta.put("width", processed.width);
-//                meta.put("height", processed.height);
-//                meta.put("black_white_ratio", processed.blackWhiteRatio);
-//            } else {
-//                meta.put("capture_stage", "source_url");
-//            }
         } catch (Throwable e) {
             BYCatch.onCaught(e, false, BYCatch.LEVEL_WARN);
         }
@@ -371,13 +375,25 @@ public final class AdvanceMaterialInspectionSession {
     }
 
     private void enqueueAndMaybeReport(String sampleId, byte[] jpeg, JSONObject meta) {
-        AdvanceMaterialInspectionQueue queue = AdvanceMaterialInspectionGlobal.queue(appContext);
-        AdvanceMaterialInspectionQueue.Record r = queue.enqueue(sampleId, jpeg, meta);
-        LogUtil.devDebug(TAG + (r != null ? "enqueued: sample=" : "enqueue failed: sample=")
-                + sampleId + ", queueCount=" + queue.count()
-                + (jpeg != null ? ", jpeg=" + jpeg.length + "B" : ", source=url"));
-        if (r != null) {
-            flush();
+        enqueueRecord(appContext, sampleId, jpeg, meta);
+    }
+
+    /** 静态版入队（供 VideoSession 复用）。 */
+    static void enqueueRecord(Context appContext, String sampleId, byte[] jpeg, JSONObject meta) {
+        try {
+            if (appContext == null) {
+                return;
+            }
+            AdvanceMaterialInspectionQueue queue = AdvanceMaterialInspectionGlobal.queue(appContext);
+            AdvanceMaterialInspectionQueue.Record r = queue.enqueue(sampleId, jpeg, meta);
+            LogUtil.devDebug(TAG + (r != null ? "enqueued: sample=" : "enqueue failed: sample=")
+                    + sampleId + ", queueCount=" + queue.count()
+                    + (jpeg != null ? ", jpeg=" + jpeg.length + "B" : ", source=url"));
+            if (r != null) {
+                flush();
+            }
+        } catch (Throwable e) {
+            BYCatch.onCaught(e, false, BYCatch.LEVEL_WARN);
         }
     }
 

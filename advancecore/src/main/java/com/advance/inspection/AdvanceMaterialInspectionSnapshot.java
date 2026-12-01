@@ -39,6 +39,13 @@ public final class AdvanceMaterialInspectionSnapshot {
     public final String sourceImageUrls;
     /** 开屏/信息流/banner 的取图视图；会话短生命周期内直接持有 */
     public final View captureView;
+    /** 是否自渲染广告（用于自渲染视频强制走截屏判定） */
+    public final boolean isSelfRender;
+    /**
+     * 自渲染数据层声明的 isVideo()（弱提示）。真正是否视频以取帧时视图树里有无播放器组件
+     * （SurfaceView/TextureView）为准；本字段仅用于自渲染视频不走 source-url 短路。
+     */
+    public final boolean selfRenderVideo;
 
     private AdvanceMaterialInspectionSnapshot(Builder builder) {
         this.appId = builder.appId;
@@ -54,6 +61,8 @@ public final class AdvanceMaterialInspectionSnapshot {
         this.exposureTimestamp = builder.exposureTimestamp;
         this.sourceImageUrls = builder.sourceImageUrls;
         this.captureView = builder.captureView;
+        this.isSelfRender = builder.isSelfRender;
+        this.selfRenderVideo = builder.selfRenderVideo;
     }
 
     public static final class Builder {
@@ -70,9 +79,13 @@ public final class AdvanceMaterialInspectionSnapshot {
         private long exposureTimestamp;
         private String sourceImageUrls = "";
         private View captureView;
+        private boolean isSelfRender;
+        private boolean selfRenderVideo;
 
         public Builder sourceImageUrls(String v) { this.sourceImageUrls = nullToEmpty(v); return this; }
         public Builder captureView(View v) { this.captureView = v; return this; }
+        public Builder isSelfRender(boolean v) { this.isSelfRender = v; return this; }
+        public Builder selfRenderVideo(boolean v) { this.selfRenderVideo = v; return this; }
 
         public Builder appId(String v) { this.appId = nullToEmpty(v); return this; }
         public Builder sdkVersion(String v) { this.sdkVersion = nullToEmpty(v); return this; }
