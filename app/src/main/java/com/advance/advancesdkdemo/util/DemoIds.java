@@ -24,10 +24,6 @@ public class DemoIds {
                 result.interstitial = "10007786";
                 result.nativeCustom = "10003122";
 
-//                result.reward = "10016971";
-//                result.nativeCustom = "10016972";
-//                result.interstitial = "10016973";
-
                 result.fullscreen = "";
                 result.draw = "";
                 break;
