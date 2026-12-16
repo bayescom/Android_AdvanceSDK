@@ -28,7 +28,7 @@ import com.advance.advancesdkdemo.util.DemoManger;
 import com.advance.itf.AdvancePrivacyController;
 import com.advance.model.AdvanceError;
 import com.advance.utils.LogUtil;
-import com.mercury.sdk.core.config.MercuryAD;
+import com.bayes.sdk.basic.BYBasicSDK;
 
 import java.util.List;
 
@@ -50,14 +50,13 @@ public class AdvanceAD {
     }
 
 
-
     /**
      * 初始化advance sdk
      *
      * @param context 上下文内容，一般是传入application的context
      */
     public static void initAD(Context context) {
-        MercuryAD.enableJNICall(false);
+//        MercuryAD.enableJNICall(false);
 
         //可选：根据自身需求控制隐私项
         AdvanceSDK.setPrivacyController(new AdvancePrivacyController() {
@@ -128,8 +127,7 @@ public class AdvanceAD {
 
             @Override
             public String getDevOaid() {
-                return "ad1sfnlkanfa1233";
-//                return super.getDevOaid();
+                return super.getDevOaid();
             }
 
             @Override
@@ -153,8 +151,6 @@ public class AdvanceAD {
         AdvanceSDK.initSDK(context, Constants.APP_ID, BuildConfig.DEBUG);
 
 //        AdvanceSDK.disableShake(true);
-//        开发者模式打印日志更丰富
-//        BYBasicSDK.setDev(true);
 
     }
 
@@ -486,7 +482,7 @@ public class AdvanceAD {
         advanceNativeExpress = new AdvanceNativeExpress(mActivity, id);
         baseAD = advanceNativeExpress;
         //设置模板尺寸，单位dp
-        advanceNativeExpress.setExpressViewAcceptedSize(360,0);
+        advanceNativeExpress.setExpressViewAcceptedSize(360, 0);
         //推荐：核心事件监听回调
         advanceNativeExpress.setAdListener(new AdvanceNativeExpressListener() {
             @Override

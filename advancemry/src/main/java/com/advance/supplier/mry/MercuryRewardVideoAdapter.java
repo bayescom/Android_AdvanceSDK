@@ -15,7 +15,7 @@ import com.mercury.sdk.util.ADError;
 
 import java.util.Map;
 
-public class MercuryRewardVideoAdapter extends AdvanceRewardCustomAdapter   {
+public class MercuryRewardVideoAdapter extends AdvanceRewardCustomAdapter {
     String TAG = "[MercuryRewardVideoAdapter] ";
     RewardVideoAD rewardVideoAD;
 
@@ -85,7 +85,7 @@ public class MercuryRewardVideoAdapter extends AdvanceRewardCustomAdapter   {
                         msg = "奖励正常发放";
                         handleReward();
                     }
-                    LogUtil.d("reward msg = "+msg);
+                    LogUtil.d("reward msg = " + msg);
 
                     RewardServerCallBackInf inf = new RewardServerCallBackInf();
                     if (result != null) {
@@ -101,7 +101,6 @@ public class MercuryRewardVideoAdapter extends AdvanceRewardCustomAdapter   {
                 } catch (Throwable e) {
                     e.printStackTrace();
                 }
-
 
 
             }
@@ -177,7 +176,7 @@ public class MercuryRewardVideoAdapter extends AdvanceRewardCustomAdapter   {
 
     @Override
     public void notifyBiddingResult(boolean isWin, double winPrice, Map<String, Object> referBidInfo) {
-        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " +winPrice+ ", referBidInfo = " + referBidInfo);
+        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " + winPrice + ", referBidInfo = " + referBidInfo);
 
         if (rewardVideoAD != null) {
             if (isWin) {

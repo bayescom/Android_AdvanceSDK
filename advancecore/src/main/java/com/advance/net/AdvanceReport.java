@@ -72,7 +72,7 @@ public class AdvanceReport {
      * 含 click / imp / win（或中文 点击 / 展示 / 竞胜）的"计费/对账类"事件走 L0 先落库模型（prepare/ack），
      * 其余普通事件按 L1 处理。未开启补发时 prepare/ack/onReportFailed 均为空操作，行为不变。
      */
-    public static void startReport(  String urlString, final String from) {
+    public static void startReport(String urlString, final String from) {
         try {
             BYReqModel request = new BYReqModel();
 //            if (BYUtil.isDev()){
@@ -113,7 +113,7 @@ public class AdvanceReport {
                     // 连补发池都不进，避免白烧重试次数与磁盘 blob。
                     if (BYTrackClassifier.isBadUrl(finalUrl)
                             || BYTrackClassifier.isPermanentFailure(i, s)) {
-                        LogUtil.w(  "[AdvanceReport] 永久错误，不入补发池 url=" + finalUrl);
+                        LogUtil.w("[AdvanceReport] 永久错误，不入补发池 url=" + finalUrl);
                         return;
                     }
                     // 失败 → 入待补发池（ToBid 模型：失败才落库）。
@@ -383,7 +383,7 @@ public class AdvanceReport {
                 AdvanceReport.startReport(tk, tag);
                 return tk;
             }
-        }  catch (Throwable e) {
+        } catch (Throwable e) {
             e.printStackTrace();
         }
         return tk;
@@ -398,57 +398,55 @@ public class AdvanceReport {
         return ori;
     }
 
-    public static void replaceReportSuccess(SdkSupplier supplier,BaseParallelAdapter adapter){
-        if (supplier!=null && adapter!=null){
+    public static void replaceReportSuccess(SdkSupplier supplier, BaseParallelAdapter adapter) {
+        if (supplier != null && adapter != null) {
 
             ArrayList<String> stk = supplier.succeedtk;
-            if (stk!=null && !stk.isEmpty()){
-                for (String tk :stk ){
+            if (stk != null && !stk.isEmpty()) {
+                for (String tk : stk) {
                     //先尝试拼接价格，只有bidding位置且有价格返回，才会进行拼接
                     if (supplier.useBidding() && supplier.bidResultPrice > 0) {
                         tk = tk + "&bidResult=" + supplier.bidResultPrice;
                     }
-                    AdvanceReport.reportReplacedCommon(tk,adapter,"成功返回");
+                    AdvanceReport.reportReplacedCommon(tk, adapter, "成功返回");
                 }
             }
         }
     }
 
 
-    public static void replaceReportImp(SdkSupplier supplier,BaseParallelAdapter adapter){
-        if (supplier!=null && adapter!=null){
+    public static void replaceReportImp(SdkSupplier supplier, BaseParallelAdapter adapter) {
+        if (supplier != null && adapter != null) {
 
             ArrayList<String> stk = supplier.imptk;
-            if (stk!=null && !stk.isEmpty()){
-                for (String tk :stk ){
+            if (stk != null && !stk.isEmpty()) {
+                for (String tk : stk) {
                     //先尝试拼接价格，只有bidding位置且有价格返回，才会进行拼接
                     if (supplier.useBidding() && supplier.bidResultPrice > 0) {
                         tk = tk + "&bidResult=" + supplier.bidResultPrice;
                     }
-                    AdvanceReport.reportReplacedCommon(tk,adapter,"展示");
+                    AdvanceReport.reportReplacedCommon(tk, adapter, "展示");
                 }
             }
         }
     }
 
 
-
-    public static void replaceReportWin(SdkSupplier supplier,BaseParallelAdapter adapter){
-        if (supplier!=null && adapter!=null){
+    public static void replaceReportWin(SdkSupplier supplier, BaseParallelAdapter adapter) {
+        if (supplier != null && adapter != null) {
 
             ArrayList<String> stk = supplier.wintk;
-            if (stk!=null && !stk.isEmpty()){
-                for (String tk :stk ){
+            if (stk != null && !stk.isEmpty()) {
+                for (String tk : stk) {
                     //先尝试拼接价格，只有bidding位置且有价格返回，才会进行拼接
                     if (supplier.useBidding() && supplier.bidResultPrice > 0) {
                         tk = tk + "&bidResult=" + supplier.bidResultPrice;
                     }
-                    AdvanceReport.reportReplacedCommon(tk,adapter,"竞胜");
+                    AdvanceReport.reportReplacedCommon(tk, adapter, "竞胜");
                 }
             }
         }
     }
-
 
 
     /**

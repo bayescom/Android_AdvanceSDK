@@ -32,7 +32,7 @@ public class AdvanceDraw extends AdvanceBaseAdspot implements AdvanceDrawSetting
     }
 
 
-    public void initAdapterData(SdkSupplier sdkSupplier,String clzName) {
+    public void initAdapterData(SdkSupplier sdkSupplier, String clzName) {
         try {
             supplierAdapters.put(AdvanceUtil.getAdapterMapKey(sdkSupplier), AdvanceLoader.getDrawAdapter(clzName, getRealContext(), this));
         } catch (Throwable e) {
@@ -50,7 +50,6 @@ public class AdvanceDraw extends AdvanceBaseAdspot implements AdvanceDrawSetting
             e.printStackTrace();
         }
     }
-
 
 
     @Override

@@ -9,7 +9,7 @@ public class StrategyReadyInf implements Serializable {
     public int singleTimeOut = 5000;
 
     //gromore
-    public SdkSupplier gmInf ;
+    public SdkSupplier gmInf;
 
     @Override
     public String toString() {

@@ -12,7 +12,7 @@ import com.mercury.sdk.util.ADError;
 
 import java.util.Map;
 
-public class MercuryInterstitialAdapter extends AdvanceInterstitialCustomAdapter  {
+public class MercuryInterstitialAdapter extends AdvanceInterstitialCustomAdapter {
     private InterstitialAD interstitialAD;
     String TAG = "[MercuryInterstitialAdapter] ";
 
@@ -31,7 +31,6 @@ public class MercuryInterstitialAdapter extends AdvanceInterstitialCustomAdapter
             runParaFailed(AdvanceError.parseErr(AdvanceError.ERROR_EXCEPTION_SHOW));
         }
     }
-
 
 
     public void loadAd(Context context, Map<String, Object> localExtra, Map<String, Object> serverExtra) {
@@ -138,7 +137,7 @@ public class MercuryInterstitialAdapter extends AdvanceInterstitialCustomAdapter
 
     @Override
     public void notifyBiddingResult(boolean isWin, double winPrice, Map<String, Object> referBidInfo) {
-        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " +winPrice+ ", referBidInfo = " + referBidInfo);
+        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " + winPrice + ", referBidInfo = " + referBidInfo);
 
         if (interstitialAD != null) {
             if (isWin) {

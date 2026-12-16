@@ -23,15 +23,15 @@ public class SigmobRewardAdapter extends AdvanceRewardCustomAdapter {
 
     @Override
     public void notifyBiddingResult(boolean isWin, double winPrice, Map<String, Object> referBidInfo) {
-        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " +winPrice+ ", referBidInfo = " + referBidInfo);
+        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " + winPrice + ", referBidInfo = " + referBidInfo);
 
 
         Map<String, Object> map = new HashMap<>();
         map.put(WindAds.AUCTION_PRICE, winPrice);//获胜价格，建议 Sigmob 渠道胜出后回传 Sigmob 原始出价。其他价格可能会影响实际的结算价格。
         map.put(WindAds.CURRENCY, WindAds.CNY);//汇率
-        if (isWin){
+        if (isWin) {
             windRewardVideoAd.sendWinNotificationWithInfo(map);
-        }else {
+        } else {
             map.put(WindAds.LOSS_REASON, WindAdBiddingLossReason.LOSS_REASON_LOW_PRICE.getCode()); // 竞败原因
             map.put(WindAds.ADN_ID, SigmobUtil.getLossPlatform(referBidInfo)); // 竞败平台
             windRewardVideoAd.sendLossNotificationWithInfo(map);
@@ -47,7 +47,6 @@ public class SigmobRewardAdapter extends AdvanceRewardCustomAdapter {
     public void destroyAd() {
         windRewardVideoAd.destroy();
     }
-
 
 
     public void loadAd(Context context, Map<String, Object> localExtra, Map<String, Object> serverExtra) {

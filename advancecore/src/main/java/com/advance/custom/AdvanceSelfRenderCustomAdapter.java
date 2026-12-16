@@ -36,12 +36,12 @@ public abstract class AdvanceSelfRenderCustomAdapter extends AdvanceBaseCustomAd
         }
     }
 
-    public AdvanceRFMaterialProvider getMaterialProvider(){
+    public AdvanceRFMaterialProvider getMaterialProvider() {
         AdvanceRFMaterialProvider result = null;
-        if (nativeSetting != null){
+        if (nativeSetting != null) {
             result = nativeSetting.getMaterialProvider();
         }
-        return  result;
+        return result;
     }
 //    public void handleADSuccess
 }

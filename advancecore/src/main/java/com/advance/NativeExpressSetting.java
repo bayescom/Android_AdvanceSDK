@@ -19,7 +19,7 @@ public interface NativeExpressSetting extends BaseSetting {
 
     boolean isVideoMute();
 
-    void adapterAdDidLoaded(  SdkSupplier supplier);
+    void adapterAdDidLoaded(SdkSupplier supplier);
 
     void adapterRenderFailed(View nativeExpressADView);
 

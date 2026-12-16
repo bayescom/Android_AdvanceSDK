@@ -66,13 +66,13 @@ public class AdvanceConstant {
     //个性化广告推荐开关存储标记
     public static final String SP_SETTING_TRACK = "sp_setting_track_ad";
     //摇一摇开关存储标记
-    public static final String SP_SETTING_SHAKE = "sp_setting_shake";;
+    public static final String SP_SETTING_SHAKE = "sp_setting_shake";
+    ;
 
     //自定义adn配置详情（列表）
     public static final String CACHED_CUSTOM_ADN_SETTING = "cached_custom_adn_setting";
-//    自定义adn配置版本号
+    //    自定义adn配置版本号
     public static final String CACHED_CUSTOM_ADN_VERSION = "cached_custom_adn_version";
-
 
 
     //默认的并行组超时时间

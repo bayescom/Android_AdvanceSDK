@@ -11,5 +11,5 @@ public class AdvanceReportModel {
     public String supadspotid;
     public String ext;
 
-    public boolean needDelay =false;
+    public boolean needDelay = false;
 }

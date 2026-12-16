@@ -115,10 +115,10 @@ public class SelfRenderActivity extends Activity {
         mDislike.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (advRFRootView!=null){
+                if (advRFRootView != null) {
                     advRFRootView.removeAllViews();
                 }
-                if (advanceRenderFeed!=null){
+                if (advanceRenderFeed != null) {
                     advanceRenderFeed.destroy();
                 }
             }

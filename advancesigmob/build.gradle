@@ -9,8 +9,8 @@ group = 'com.github.bayescom'
 //maven依赖的项目名称
 def pomName = "sigm"
 def extVersionName = ""
-def libVersionName = "4240"
-def advanceVersionName = "${rootProject.ext.advance_version}_" + libVersionName
+def libVersionName = ""
+def advanceVersionName = "${rootProject.ext.advance_version}"
 
 def advanceVersionCode = 1
 

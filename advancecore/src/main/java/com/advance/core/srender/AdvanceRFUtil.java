@@ -17,7 +17,7 @@ public class AdvanceRFUtil {
     public static final String TAG = "[AdvanceRFUtil] ";
 
     public static void copyChild(final ViewGroup oriParent, final ViewGroup toParent) {
-        copyChild(oriParent,toParent,true);
+        copyChild(oriParent, toParent, true);
     }
 
     //复制子控件至新布局，并将新布局添加至旧父布局中，等于在中间插入一层

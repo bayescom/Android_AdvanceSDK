@@ -292,7 +292,7 @@ public class AdvanceRewardVideo extends AdvanceBaseAdspot implements RewardVideo
         }
     }
 
-    public void adapterAdDidLoaded( SdkSupplier supplier) {
+    public void adapterAdDidLoaded(SdkSupplier supplier) {
         reportAdSucceed(supplier);
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override
@@ -354,6 +354,7 @@ public class AdvanceRewardVideo extends AdvanceBaseAdspot implements RewardVideo
     }
 
     public void adapterAdClose() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override
             public void call() {

@@ -35,7 +35,7 @@ public interface AdvanceAdnInitItf {
     //回调初始化成功事件
     void callInitSuccess();
     //回调初始化失败事件
-    void callInitFail(String errCode,String errMsg);
+    void callInitFail(String errCode, String errMsg);
 
     //获取隐私开关控制器
     AdvancePrivacyController getPrivacyController();

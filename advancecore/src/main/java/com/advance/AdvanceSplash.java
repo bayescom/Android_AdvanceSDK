@@ -197,7 +197,7 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
     private void reportCloseEvent() {
         try {
             if (adStatus == AdStatus.DEFAULT || adStatus == AdStatus.START) {//广告仍在请求中、页面被关闭属于强关？
-                String msg = "检测到app强关事件 ，adStatus = "+ adStatus;
+                String msg = "检测到app强关事件 ，adStatus = " + adStatus;
                 LogUtil.devDebug(TAG + msg);
                 AdvanceReportModel report = new AdvanceReportModel();
                 report.code = AdvanceConstant.TRACE_SPLASH_FORCE_CLOSE;
@@ -454,7 +454,7 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
                             return;
                         }
                         hasJump = true;
-                        LogUtil.devDebug("[AdvanceSplash] doJump ,listener = "+ listener);
+                        LogUtil.devDebug("[AdvanceSplash] doJump ,listener = " + listener);
                         if (listener != null)
                             listener.jumpToMain();
                         //全部失败是不进行事件回调，因为gm可能并没有失败，不需要跳转主页
@@ -516,6 +516,7 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
 
     @Override
     public void adapterDidSkip() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         jumpType = SplashJumpType.TYPE_CLICK_SKIP;
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override
@@ -534,11 +535,13 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
 
     @Override
     public void adapterDidQuit() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         adapterDidFailed(AdvanceError.parseErr(AdvanceError.ERROR_CSJ_SKIP));
     }
 
     @Override
     public void adapterDidTimeOver() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         jumpType = SplashJumpType.TYPE_TIME_OVER;
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override
@@ -622,6 +625,14 @@ public class AdvanceSplash extends AdvanceBaseAdspot implements SplashSetting {
     @Override
     public ViewGroup getAdContainerOri() {
         return adContainer;
+    }
+
+    /**
+     * 素材巡检专用：固定返回真实广告容器 adRealContainer。
+     * 与 getAdContainer() 的区别：不受 onlyMercuryLogoShow 影响，不会把媒体自定义 logo 区截进去。
+     */
+    public ViewGroup getAdRealContainerForInspection() {
+        return adRealContainer;
     }
 
     @Override

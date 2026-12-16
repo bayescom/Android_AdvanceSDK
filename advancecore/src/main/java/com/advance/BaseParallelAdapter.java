@@ -304,47 +304,47 @@ public abstract class BaseParallelAdapter implements AdvanceAdapterItf {
      */
     private NativeParallelListener createParallelListener() {
         return new NativeParallelListener() {
-                @Override
-                public void onCached() {
-                    if (cacheStatus == AdvanceConstant.STATUS_CACHED_CALL) {
-                        cacheEvent();
-                    }
-                    cacheStatus = AdvanceConstant.STATUS_CACHED;
+            @Override
+            public void onCached() {
+                if (cacheStatus == AdvanceConstant.STATUS_CACHED_CALL) {
+                    cacheEvent();
                 }
+                cacheStatus = AdvanceConstant.STATUS_CACHED;
+            }
 
-                @Override
-                public void onSucceed() {
-                    if (isEarlySuccess()) {
-                        //等待再次被调用展示
-                        LogUtil.high("isEarlySuccess_update_status");
-                        adStatus = AdvanceConstant.AD_STATUS_LOAD_SUCCESS;
+            @Override
+            public void onSucceed() {
+                if (isEarlySuccess()) {
+                    //等待再次被调用展示
+                    LogUtil.high("isEarlySuccess_update_status");
+                    adStatus = AdvanceConstant.AD_STATUS_LOAD_SUCCESS;
 
-                        //传递成功事件给基类，标记为成功
-                        baseSetting.paraEvent(AdvanceConstant.EVENT_TYPE_SUCCEED, null, sdkSupplier);
+                    //传递成功事件给基类，标记为成功
+                    baseSetting.paraEvent(AdvanceConstant.EVENT_TYPE_SUCCEED, null, sdkSupplier);
 //                    } else if (isBiddingMode()) {
 //                        LogUtil.simple("isBiddingMode_update_status");
 //                        adStatus = AdvanceConstant.AD_STATUS_LOAD_SUCCESS;
 //                        //传递成功事件给基类，标记为成功
 //                        baseSetting.paraEvent(AdvanceConstant.EVENT_TYPE_SUCCEED, null, sdkSupplier);
+                } else {
+                    //传递成功事件给基类，标记为成功
+                    baseSetting.paraEvent(AdvanceConstant.EVENT_TYPE_SUCCEED, null, sdkSupplier);
+                    LogUtil.high(TAG + "onSucceed adStatus = " + adStatus);
+                    LogUtil.devDebug(TAG + "onSucceed isValid()  = " + isValid());
+                    //如果是等待中发起了展示需求，直接展示，否则标记为1 成功获得广告
+                    if (adStatus == AdvanceConstant.AD_STATUS_LOADING_SHOW) {
+                        adStatus = AdvanceConstant.AD_STATUS_LOADED_SHOW;
+                        callbackLoad();
                     } else {
-                        //传递成功事件给基类，标记为成功
-                        baseSetting.paraEvent(AdvanceConstant.EVENT_TYPE_SUCCEED, null, sdkSupplier);
-                        LogUtil.high(TAG + "onSucceed adStatus = " + adStatus);
-                        LogUtil.devDebug(TAG + "onSucceed isValid()  = " + isValid() );
-                        //如果是等待中发起了展示需求，直接展示，否则标记为1 成功获得广告
-                        if (adStatus == AdvanceConstant.AD_STATUS_LOADING_SHOW) {
-                            adStatus = AdvanceConstant.AD_STATUS_LOADED_SHOW;
-                            callbackLoad();
-                        } else {
-                            adStatus = AdvanceConstant.AD_STATUS_LOAD_SUCCESS;
-                        }
+                        adStatus = AdvanceConstant.AD_STATUS_LOAD_SUCCESS;
                     }
+                }
 
 
-                    //并行上报广告加载成功
-                    if (sdkSupplier != null) {
+                //并行上报广告加载成功
+                if (sdkSupplier != null) {
 
-                        AdvanceReport.replaceReportSuccess(sdkSupplier, BaseParallelAdapter.this);
+                    AdvanceReport.replaceReportSuccess(sdkSupplier, BaseParallelAdapter.this);
 
 //                        String reqid = baseSetting == null ? "" : baseSetting.getAdvanceId();
 //                        ArrayList<String> succTk;
@@ -355,15 +355,15 @@ public abstract class BaseParallelAdapter implements AdvanceAdapterItf {
 //                            succTk = AdvanceReport.getReplacedTime(sdkSupplier.succeedtk, reqid);
 //                        }
 //                        switchReport(succTk);
-                    }
                 }
+            }
 
-                @Override
-                public void onFailed(AdvanceError error) {
-                    advanceError = error;
-                    loadFailed();
+            @Override
+            public void onFailed(AdvanceError error) {
+                advanceError = error;
+                loadFailed();
 
-                }
+            }
         };
     }
 
@@ -391,7 +391,9 @@ public abstract class BaseParallelAdapter implements AdvanceAdapterItf {
         }
     }
 
-    /** 当前 adapter 是否正是缓存中留待复用的对象（销毁时需要跳过，避免污染缓存）。 */
+    /**
+     * 当前 adapter 是否正是缓存中留待复用的对象（销毁时需要跳过，避免污染缓存）。
+     */
     public boolean isCachedForReuse() {
         try {
             return AdvanceCacheUtil.isCachedAdapter(this);
@@ -477,7 +479,9 @@ public abstract class BaseParallelAdapter implements AdvanceAdapterItf {
 
     // ==================== 曝光后预加载（Preload） ====================
 
-    /** 本 adapter 实例是否已完成过一次曝光后预加载（多曝光形态防重复请求）。 */
+    /**
+     * 本 adapter 实例是否已完成过一次曝光后预加载（多曝光形态防重复请求）。
+     */
     public boolean hasPreloadOnce() {
         return preloadOnce;
     }
@@ -1123,7 +1127,7 @@ public abstract class BaseParallelAdapter implements AdvanceAdapterItf {
     }
 
 
-    public void handleSucceed(AdvanceRFADData dataConverter,double price) {
+    public void handleSucceed(AdvanceRFADData dataConverter, double price) {
         this.dataConverter = dataConverter;
         handleSucceed(price);
     }

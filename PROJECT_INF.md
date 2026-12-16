@@ -1,6 +1,5 @@
 # 项目结构说明
 
-
 ```
 AAndroid_AdvanceSDK
 ├── app                     # Demo 示例工程，展示如何集成和使用 SDK

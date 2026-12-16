@@ -5,7 +5,6 @@ import com.advance.RewardServerCallBackInf;
 public abstract class AdvanceRewardCustomAdapter extends AdvanceBaseCustomAdapter {
 
 
-
     public void handleCached() {
         try {
             if (isParallel) {

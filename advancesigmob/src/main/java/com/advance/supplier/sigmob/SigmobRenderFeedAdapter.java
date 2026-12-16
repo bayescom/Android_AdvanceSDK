@@ -37,21 +37,20 @@ public class SigmobRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
 
     @Override
     public void notifyBiddingResult(boolean isWin, double winPrice, Map<String, Object> referBidInfo) {
-        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " +winPrice+ ", referBidInfo = " + referBidInfo);
+        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " + winPrice + ", referBidInfo = " + referBidInfo);
 
 
         Map<String, Object> map = new HashMap<>();
         map.put(WindAds.AUCTION_PRICE, winPrice);//获胜价格，建议 Sigmob 渠道胜出后回传 Sigmob 原始出价。其他价格可能会影响实际的结算价格。
         map.put(WindAds.CURRENCY, WindAds.CNY);//汇率
-        if (isWin){
+        if (isWin) {
             windNativeUnifiedAd.sendWinNotificationWithInfo(map);
-        }else {
+        } else {
             map.put(WindAds.LOSS_REASON, WindAdBiddingLossReason.LOSS_REASON_LOW_PRICE.getCode()); // 竞败原因
             map.put(WindAds.ADN_ID, SigmobUtil.getLossPlatform(referBidInfo)); // 竞败平台
             windNativeUnifiedAd.sendLossNotificationWithInfo(map);
         }
     }
-
 
 
     @Override
@@ -63,10 +62,10 @@ public class SigmobRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
     public void destroyAd() {
 
         try {
-            if (windNativeUnifiedAd!=null){
+            if (windNativeUnifiedAd != null) {
                 windNativeUnifiedAd.destroy();
             }
-            if (mRenderAD!=null){
+            if (mRenderAD != null) {
                 mRenderAD.destroy();
             }
         } catch (Throwable e) {
@@ -198,23 +197,23 @@ public class SigmobRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
 
     }
 
-    private void bindImage(){
+    private void bindImage() {
         try {
-            mRenderAD.bindImageViews(rfMaterialProvider.imageViews,0);
+            mRenderAD.bindImageViews(rfMaterialProvider.imageViews, 0);
         } catch (Throwable e) {
             e.printStackTrace();
         }
     }
     private void bindMedia() {
         try {
-            final AdvanceRFVideoEventListener vListener =  rfMaterialProvider.videoEventListener;
+            final AdvanceRFVideoEventListener vListener = rfMaterialProvider.videoEventListener;
             //默认调用不带六要素的视频布局，不然聚合维度上，app实现起来会变得更臃肿
             mRenderAD.bindMediaViewWithoutAppInfo(rfMaterialProvider.videoView, new WindNativeAdData.NativeADMediaListener() {
                 @Override
                 public void onVideoLoad() {
                     LogUtil.simple(TAG + "onVideoLoad");
 
-                    if (vListener!=null){
+                    if (vListener != null) {
                         vListener.onReady(dataConverter);
                     }
                 }
@@ -223,21 +222,21 @@ public class SigmobRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
                 public void onVideoError(WindAdError error) {
                     LogUtil.simple(TAG + "onVideoError");
 
-                    AdvanceError advanceError =AdvanceError.parseErr(AdvanceError.ERROR_VIDEO_RENDER_ERR);
-                    if (error!=null){
-                        advanceError.code = error.getErrorCode()+"";
+                    AdvanceError advanceError = AdvanceError.parseErr(AdvanceError.ERROR_VIDEO_RENDER_ERR);
+                    if (error != null) {
+                        advanceError.code = error.getErrorCode() + "";
                         advanceError.msg = error.getMessage();
                     }
 
-                    if (vListener!=null){
-                        vListener.onError(dataConverter,advanceError);
+                    if (vListener != null) {
+                        vListener.onError(dataConverter, advanceError);
                     }
                 }
 
                 @Override
                 public void onVideoStart() {
                     LogUtil.simple(TAG + "onVideoStart");
-                    if (vListener!=null){
+                    if (vListener != null) {
                         vListener.onPlayStart(dataConverter);
                     }
                 }
@@ -246,7 +245,7 @@ public class SigmobRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
                 public void onVideoPause() {
                     LogUtil.simple(TAG + "onVideoPause");
 
-                    if (vListener!=null){
+                    if (vListener != null) {
                         vListener.onPause(dataConverter);
                     }
                 }
@@ -255,7 +254,7 @@ public class SigmobRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
                 public void onVideoResume() {
                     LogUtil.simple(TAG + "onVideoResume");
 
-                    if (vListener!=null){
+                    if (vListener != null) {
                         vListener.onResume(dataConverter);
                     }
                 }
@@ -264,7 +263,7 @@ public class SigmobRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
                 public void onVideoCompleted() {
                     LogUtil.simple(TAG + "onVideoCompleted");
 
-                    if (vListener!=null){
+                    if (vListener != null) {
                         vListener.onComplete(dataConverter);
                     }
                 }

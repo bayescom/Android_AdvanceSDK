@@ -37,12 +37,16 @@ public final class TrackRetryManager {
         // 工具类，禁止实例化
     }
 
-    /** 一次性下发补发配置（sdk_config 中的 tk_retry_config 节点）。 */
+    /**
+     * 一次性下发补发配置（sdk_config 中的 tk_retry_config 节点）。
+     */
     public static void updateConfig(JSONObject tkRetryConfig) {
         INSTANCE.pushConfig(tkRetryConfig);
     }
 
-    /** 注册网络可用性监听（幂等，建议 SDK 初始化时调用一次）。 */
+    /**
+     * 注册网络可用性监听（幂等，建议 SDK 初始化时调用一次）。
+     */
     public static void registerNetReceiver(Context context) {
         BYTrackNetReceiver.register(context);
     }

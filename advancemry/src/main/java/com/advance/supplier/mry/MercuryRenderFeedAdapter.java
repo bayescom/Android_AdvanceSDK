@@ -46,7 +46,6 @@ public class MercuryRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
     NativeADData mRenderAD;
     NativeAD nativeAD;
 
-    
 
     @Override
     protected void adPrepared() {
@@ -118,12 +117,12 @@ public class MercuryRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
     private void doShow() {
         try {
             LogUtil.simple(TAG + "call show ");
-            if ( mRenderAD == null) {
+            if (mRenderAD == null) {
                 handleFailed(AdvanceError.ERROR_EXCEPTION_RENDER, "advanceRFBridge or mRenderAD null");
                 return;
             }
 
-            final AdvanceRFMaterialProvider rfMaterialProvider =  getMaterialProvider();
+            final AdvanceRFMaterialProvider rfMaterialProvider = getMaterialProvider();
 
             if (rfMaterialProvider == null) {
                 handleFailed(AdvanceError.ERROR_EXCEPTION_RENDER, "getMaterialProvider  null");
@@ -416,12 +415,12 @@ public class MercuryRenderFeedAdapter extends AdvanceSelfRenderCustomAdapter {
         if (nativeAD != null) {
             return nativeAD.isValid();
         }
-           return isSuccess;
+        return isSuccess;
     }
 
     @Override
     public void notifyBiddingResult(boolean isWin, double winPrice, Map<String, Object> referBidInfo) {
-        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " +winPrice+ ", referBidInfo = " + referBidInfo);
+        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " + winPrice + ", referBidInfo = " + referBidInfo);
 
         if (nativeAD != null) {
             if (isWin) {

@@ -30,8 +30,6 @@ public class SdkParaGroup {
     public int groupFirstUnbiddingPri = -1;
 
 
-
-
     @Override
     public String toString() {
         return "SdkParaGroup{" +

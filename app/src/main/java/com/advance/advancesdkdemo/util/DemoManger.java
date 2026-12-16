@@ -2,7 +2,7 @@ package com.advance.advancesdkdemo.util;
 
 public class DemoManger {
 
-    public  DemoIds currentDemoIds;
+    public DemoIds currentDemoIds;
 
     private static DemoManger instance;
 

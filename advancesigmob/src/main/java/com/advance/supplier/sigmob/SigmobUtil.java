@@ -10,13 +10,13 @@ import com.sigmob.windad.WindAdError;
 import java.util.Map;
 
 public class SigmobUtil {
-    public static final String getLossPlatform(Map<String, Object> referBidInfo){
+    public static final String getLossPlatform(Map<String, Object> referBidInfo) {
         String result = "10001";//默认其他
         String winID = "";
         if (referBidInfo != null) {
             winID = (String) referBidInfo.get(AdvanceConstant.BID_RESULT_KEY_WIN_SDK_ID);
         }
-        switch (winID){
+        switch (winID) {
             case AdvanceConfig.SDK_ID_SIG:
                 result = "1";
             case AdvanceConfig.SDK_ID_GDT:
@@ -32,7 +32,7 @@ public class SigmobUtil {
                 result = "5";
                 break;
         }
-        return  result;
+        return result;
     }
 //    public static synchronized void initAD(BaseParallelAdapter adapter, final AdvanceADNInitResult initResult) {
 //        final boolean[] hasCallBack = {false};

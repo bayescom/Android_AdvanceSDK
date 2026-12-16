@@ -8,11 +8,11 @@ import com.advance.utils.AdvanceUtil;
 import com.advance.utils.LogUtil;
 
 public abstract class AdvanceNativeExpressCustomAdapter extends AdvanceBaseCustomAdapter {
-   
+
 
     public void addADView(View adView) {
         try {
-            boolean add = AdvanceUtil.addADView(getAdContainer() , adView);
+            boolean add = AdvanceUtil.addADView(getAdContainer(), adView);
             if (!add) {
                 runParaFailed(AdvanceError.parseErr(AdvanceError.ERROR_ADD_VIEW));
             }
@@ -49,7 +49,7 @@ public abstract class AdvanceNativeExpressCustomAdapter extends AdvanceBaseCusto
         }
     }
 
-    public void handleRenderFailed(View view,AdvanceError error) {
+    public void handleRenderFailed(View view, AdvanceError error) {
         try {
             if (nativeExpressSetting != null) {
                 nativeExpressSetting.adapterRenderFailed(view);

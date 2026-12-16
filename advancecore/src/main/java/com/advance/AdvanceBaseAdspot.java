@@ -20,6 +20,10 @@ import com.advance.itf.AdvanceLifecycleCallback;
 import com.advance.itf.BaseGMCallBackListener;
 import com.advance.itf.RenderEvent;
 import com.advance.itf.StrategyListener;
+import com.advance.inspection.AdvanceMaterialInspectionGlobal;
+import com.advance.inspection.AdvanceMaterialInspectionSnapshot;
+import com.advance.inspection.AdvanceMaterialInspectionTrigger;
+import com.advance.core.srender.AdvanceRFADData;
 import com.advance.model.AdStatus;
 import com.advance.model.AdvanceAdType;
 import com.advance.model.AdvanceCustomADNModel;
@@ -52,6 +56,7 @@ import com.bayes.sdk.basic.util.BYThreadPoolUtil;
 import com.bayes.sdk.basic.util.BYThreadUtil;
 import com.bayes.sdk.basic.util.BYUtil;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.lang.ref.SoftReference;
@@ -1711,8 +1716,146 @@ public abstract class AdvanceBaseAdspot implements BaseSetting, RenderEvent {
             AdvanceAdnFreqCapManager.consumeImpression(supplier);
             //展现上报发起后进行被延迟的部分上报
 //            startDelayReport();
+
+            // 素材巡检：真实曝光旁路触发（不影响广告链路；enable=0 时空操作）
+            triggerMaterialInspection(supplier, parallelAdapterOrNull(supplier));
         } catch (Throwable e) {
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * 素材巡检：从真实曝光的 supplier + adapter 冻结来源快照并交给触发器。
+     */
+    private void triggerMaterialInspection(SdkSupplier supplier, BaseParallelAdapter adapter) {
+        try {
+            if (!com.advance.inspection.AdvanceMaterialInspectionManager.isEnabled()) {
+                return;
+            }
+            AdvanceMaterialInspectionSnapshot.Builder b = new AdvanceMaterialInspectionSnapshot.Builder()
+                    .appId(AdvanceConfig.getInstance().getMercuryMediaId())
+                    .sdkVersion(AdvanceConfig.AdvanceSdkVersion)
+                    .placementId(advanceAdspotId)
+                    .requestId(getAdvanceId())
+                    .adnChannelId(supplier == null ? "" : supplier.id)
+                    .adnSourceId(supplier == null ? "" : supplier.sdkSupID)
+                    .adnAdspotId(supplier == null ? "" : supplier.adspotid)
+                    .fromCache(supplier != null && supplier.useCachedSDK)
+                    .exposureTimestamp(System.currentTimeMillis()) // 曝光时刻冻结，不用上报时刻
+                    .adType(resolveAdType());
+            if (supplier != null && supplier.useCachedSDK) {
+                b.cachedReqId(supplier.advanceReqID); // Q3：取 advanceReqID，非缓存省略
+            }
+            // 自渲染：视频广告（isVideo）即使有素材链接也强制走截屏（定帧图不代表真实视频画面）
+            AdvanceRFADData dc = adapter != null ? adapter.dataConverter : null;
+            boolean selfRenderVideo = dc != null && dc.isVideo();
+            b.isSelfRender(dc != null);
+            b.selfRenderVideo(selfRenderVideo);
+            if (!selfRenderVideo) {
+                // 非视频自渲染：素材链接短路（有 url 则不截图）
+                String sourceUrls = resolveSourceImageUrls(adapter);
+                if (sourceUrls != null && sourceUrls.length() > 0) {
+                    b.sourceImageUrls(sourceUrls);
+                }
+            }
+            if (adapter != null) {
+                // 开屏真实广告区（v0.3：固定 adRealContainer）；模板信息流用 expressView
+                b.captureView(resolveCaptureView(adapter));
+            }
+            AdvanceMaterialInspectionTrigger.onExposed(
+                    AdvanceMaterialInspectionGlobal.appContext(), b.build(), getADActivity());
+        } catch (Throwable t) {
+            BYCatch.onCaught(t, false, BYCatch.LEVEL_WARN);
+        }
+    }
+
+    private BaseParallelAdapter parallelAdapterOrNull(SdkSupplier supplier) {
+        if (supplierAdapters == null || supplier == null) {
+            return null;
+        }
+        return supplierAdapters.get(AdvanceUtil.getAdapterMapKey(supplier));
+    }
+
+    /**
+     * 依据具体广告位类型推导巡检 adType（聚合层无统一字段，只能从实例类型判断）。
+     */
+    private AdvanceMaterialInspectionSnapshot.AdType resolveAdType() {
+        if (this instanceof AdvanceSplash) return AdvanceMaterialInspectionSnapshot.AdType.SPLASH;
+        if (this instanceof AdvanceBanner) return AdvanceMaterialInspectionSnapshot.AdType.BANNER;
+        if (this instanceof AdvanceInterstitial)
+            return AdvanceMaterialInspectionSnapshot.AdType.INTERSTITIAL;
+        if (this instanceof AdvanceRewardVideo)
+            return AdvanceMaterialInspectionSnapshot.AdType.REWARD_VIDEO;
+        if (this instanceof AdvanceFullScreenVideo)
+            return AdvanceMaterialInspectionSnapshot.AdType.FULL_SCREEN_VIDEO;
+        if (this instanceof AdvanceRenderFeed)
+            return AdvanceMaterialInspectionSnapshot.AdType.RENDER_FEED;
+        if (this instanceof AdvanceNativeExpress)
+            return AdvanceMaterialInspectionSnapshot.AdType.NATIVE_EXPRESS;
+        return AdvanceMaterialInspectionSnapshot.AdType.UNKNOWN;
+    }
+
+    /**
+     * 自渲染素材链接（JSON 数组字符串）：imgList → videoImageUrl → iconUrl。
+     */
+    private String resolveSourceImageUrls(BaseParallelAdapter adapter) {
+        try {
+            if (adapter == null || adapter.dataConverter == null) {
+                return null;
+            }
+            AdvanceRFADData dc = adapter.dataConverter;
+            JSONArray arr = new JSONArray();
+            java.util.List<String> imgs = dc.getImgList();
+            if (imgs != null) {
+                for (String u : imgs) {
+                    if (u != null && (u.startsWith("http://") || u.startsWith("https://"))) {
+                        arr.put(u);
+                    }
+                }
+            }
+            if (arr.length() == 0) {
+                String video = dc.getVideoImageUrl();
+                if (video != null && (video.startsWith("http://") || video.startsWith("https://"))) {
+                    arr.put(video);
+                }
+            }
+            if (arr.length() == 0) {
+                String icon = dc.getIconUrl();
+                if (icon != null && (icon.startsWith("http://") || icon.startsWith("https://"))) {
+                    arr.put(icon);
+                }
+            }
+            return arr.length() == 0 ? null : arr.toString();
+        } catch (Throwable t) {
+            BYCatch.onCaught(t, false, BYCatch.LEVEL_WARN);
+            return null;
+        }
+    }
+
+    /**
+     * 取图视图：开屏 adRealContainer / 模板信息流 expressView / 其它 null（走 Activity decorView）。
+     */
+    private View resolveCaptureView(BaseParallelAdapter adapter) {
+        try {
+            if (this instanceof AdvanceSplash) {
+                // v0.3：固定取 adRealContainer，不受 onlyMercuryLogoShow 影响
+                return ((AdvanceSplash) this).getAdRealContainerForInspection();
+            }
+            if (this instanceof AdvanceNativeExpress && adapter.nativeExpressSetting != null) {
+                return adapter.nativeExpressSetting.getAdContainer();
+            }
+            //banner读取载体view
+            if (this instanceof AdvanceBanner && adapter.bannerSetting != null) {
+                return adapter.bannerSetting.getAdContainer();
+            }
+            if (this instanceof AdvanceRenderFeed) {
+                return ((AdvanceRenderFeed) this).getMaterialProvider().rootView;
+            }
+            // RenderFeed 的 rootView 由各 adapter 填入，取不到就走 Activity decorView
+            return null;
+        } catch (Throwable t) {
+            BYCatch.onCaught(t, false, BYCatch.LEVEL_WARN);
+            return null;
         }
     }
 
@@ -1775,7 +1918,7 @@ public abstract class AdvanceBaseAdspot implements BaseSetting, RenderEvent {
 //        if (isReportDelay && savedDelayReportList != null) {
 //            savedDelayReportList.add(tk);
 //        } else {
-            AdvanceReport.reportToUrls(tk);
+        AdvanceReport.reportToUrls(tk);
 //        }
     }
 
@@ -2519,8 +2662,21 @@ public abstract class AdvanceBaseAdspot implements BaseSetting, RenderEvent {
         }
     }
 
+    /**
+     * 素材巡检：通知视频巡检会话本广告位已关闭/销毁（子类关闭回调与 destroy 共用的统一入口）。
+     */
+    protected final void notifyInspectionAdClosed() {
+        try {
+            com.advance.inspection.AdvanceMaterialInspectionVideoSession.onAdClosed(getAdvanceId());
+        } catch (Throwable t) {
+            BYCatch.onCaught(t, false, BYCatch.LEVEL_WARN);
+        }
+    }
+
     public void destroy() {
         try {
+            // 素材巡检：统一销毁兜底，终止所有活跃视频巡检会话
+            com.advance.inspection.AdvanceMaterialInspectionVideoSession.onDestroyAll();
             //遍历调用销毁
             if (supplierAdapters != null && supplierAdapters.size() > 0) {
                 for (String key : supplierAdapters.keySet()) {

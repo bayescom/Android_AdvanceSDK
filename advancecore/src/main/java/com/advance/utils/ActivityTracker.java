@@ -65,7 +65,7 @@ public class ActivityTracker implements Application.ActivityLifecycleCallbacks {
         String timestamp = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
         String logMessage = "[" + timestamp + "] " + message;
 
-        LogUtil.d(TAG+ logMessage);
+        LogUtil.d(TAG + logMessage);
         for (LogListener listener : listeners) {
             listener.onLogReceived(logMessage);
         }

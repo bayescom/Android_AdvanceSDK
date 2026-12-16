@@ -20,32 +20,32 @@ public abstract class AdvanceFullScreenCustomAdapter extends AdvanceBaseCustomAd
         }
     }
 
-    public void handleClose(){
+    public void handleClose() {
         try {
             if (fullScreenVideoSetting != null)
                 fullScreenVideoSetting.adapterClose();
-        }  catch (Throwable e) {
+        } catch (Throwable e) {
             e.printStackTrace();
         }
     }
 
-    public void handleComplete(){
+    public void handleComplete() {
         try {
             if (fullScreenVideoSetting != null)
                 fullScreenVideoSetting.adapterVideoComplete();
-        }  catch (Throwable e) {
-            e.printStackTrace();
-        }
-    }
-    public void handleSkip(){
-        try {
-            if (fullScreenVideoSetting != null)
-                fullScreenVideoSetting.adapterVideoSkipped();
-        }  catch (Throwable e) {
+        } catch (Throwable e) {
             e.printStackTrace();
         }
     }
 
+    public void handleSkip() {
+        try {
+            if (fullScreenVideoSetting != null)
+                fullScreenVideoSetting.adapterVideoSkipped();
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
 
 
 }

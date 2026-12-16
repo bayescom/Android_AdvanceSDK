@@ -35,7 +35,7 @@ public class CustomADNUtil {
                 reqOption = reqOption + "&version=" + cachedADNVersion;
             }
             reqModel.reqUrl = getCustomSettingUrl() + reqOption;
-            LogUtil.devDebug("initCustomInf , req url : "+reqModel.reqUrl);
+            LogUtil.devDebug("initCustomInf , req url : " + reqModel.reqUrl);
             BYNetRequest.get(reqModel, new BYReqCallBack() {
                 @Override
                 public void onSuccess(String s) {
@@ -143,7 +143,7 @@ public class CustomADNUtil {
         ArrayList<AdvanceCustomADNModel> customADNModels = new ArrayList<>();
         try {
             String savedAdnSetting = BYCacheUtil.getCacheStringValue(AdvanceConstant.CACHED_CUSTOM_ADN_SETTING);
-            if (BYStringUtil.isEmpty(savedAdnSetting)){
+            if (BYStringUtil.isEmpty(savedAdnSetting)) {
                 LogUtil.simple("savedAdnSetting empty");
                 return customADNModels;
             }

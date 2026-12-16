@@ -21,6 +21,7 @@ import java.util.Map;
 public class CustomADNYLHNativeExpressAdapter extends AdvanceNativeExpressCustomAdapter {
     String TAG = "[CustomADNYLHNativeExpressAdapter] ";
     NativeExpressADView adView;
+
     public void loadAd(Context context, Map<String, Object> localExtra, Map<String, Object> serverExtra) {
         int width = nativeExpressSetting.getExpressViewWidth();
         int height = nativeExpressSetting.getExpressViewHeight();
@@ -115,7 +116,7 @@ public class CustomADNYLHNativeExpressAdapter extends AdvanceNativeExpressCustom
     public void onRenderFailEV(View nativeExpressADView) {
         LogUtil.simple(TAG + "onRenderFailEV");
 
-        handleRenderFailed(nativeExpressADView,AdvanceError.parseErr(AdvanceError.ERROR_RENDER_FAILED));
+        handleRenderFailed(nativeExpressADView, AdvanceError.parseErr(AdvanceError.ERROR_RENDER_FAILED));
 
     }
 
@@ -176,13 +177,13 @@ public class CustomADNYLHNativeExpressAdapter extends AdvanceNativeExpressCustom
         if (adView != null) {
             return adView.isValid();
         }
-           return true;
+        return true;
     }
 
     @Override
     public void notifyBiddingResult(boolean isWin, double winPrice, Map<String, Object> referBidInfo) {
-        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " +winPrice+ ", referBidInfo = " + referBidInfo);
-        
+        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " + winPrice + ", referBidInfo = " + referBidInfo);
+
 
     }
 }

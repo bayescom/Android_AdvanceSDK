@@ -31,7 +31,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class AdvanceAdnFreqCapManager {
 
-    /** 与媒体广告位级（"advance"）隔离的命名空间，基础库据此隔离计数存储。 */
+    /**
+     * 与媒体广告位级（"advance"）隔离的命名空间，基础库据此隔离计数存储。
+     */
     public static final String NAMESPACE = "advance_adn";
 
     private static final String TAG = "[AdnFreqCap] ";
@@ -103,7 +105,9 @@ public final class AdvanceAdnFreqCapManager {
         }
     }
 
-    /** freqId 派生唯一入口：渠道唯一 id（策略 sdk_id）。为空返回 ""，调用方一律放行。 */
+    /**
+     * freqId 派生唯一入口：渠道唯一 id（策略 sdk_id）。为空返回 ""，调用方一律放行。
+     */
     public static String freqIdOf(SdkSupplier supplier) {
         if (supplier == null) {
             return "";

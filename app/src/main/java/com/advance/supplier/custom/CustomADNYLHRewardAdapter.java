@@ -78,7 +78,7 @@ public class CustomADNYLHRewardAdapter extends AdvanceRewardCustomAdapter implem
                     inf.supId = sdkSupplier.id;
                 }
 
-                handleRewardInf(inf);
+            handleRewardInf(inf);
 
         } catch (Throwable e) {
             e.printStackTrace();
@@ -109,7 +109,7 @@ public class CustomADNYLHRewardAdapter extends AdvanceRewardCustomAdapter implem
         try {
             LogUtil.simple(TAG + "rewardClose");
 
-           handleClose();
+            handleClose();
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -233,13 +233,13 @@ public class CustomADNYLHRewardAdapter extends AdvanceRewardCustomAdapter implem
         if (rewardVideoAD != null) {
             return rewardVideoAD.isValid();
         }
-           return true;
+        return true;
     }
 
     @Override
     public void notifyBiddingResult(boolean isWin, double winPrice, Map<String, Object> referBidInfo) {
-        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " +winPrice+ ", referBidInfo = " + referBidInfo);
-        
+        LogUtil.simple(TAG + "notifyBiddingResult , isWin = " + isWin + " , winPrice = " + winPrice + ", referBidInfo = " + referBidInfo);
+
 
     }
 

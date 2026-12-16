@@ -25,12 +25,16 @@ public final class AdvanceFreqCapManager {
         // 工具类，禁止实例化
     }
 
-    /** 一次性下发频控配置（sdk_config 中的 adspot_configs 节点，基础库自解析为 Map<adspot_id, BYFreqCapConfig>）。 */
+    /**
+     * 一次性下发频控配置（sdk_config 中的 adspot_configs 节点，基础库自解析为 Map<adspot_id, BYFreqCapConfig>）。
+     */
     public static void updateConfig(JSONObject adspotConfigs) {
         INSTANCE.updateConfig(adspotConfigs);
     }
 
-    /** 请求前置判定。覆盖 req_limit / req_interval / imp_limit / click_limit 四类，返回 block=false 表示允许发起请求。 */
+    /**
+     * 请求前置判定。覆盖 req_limit / req_interval / imp_limit / click_limit 四类，返回 block=false 表示允许发起请求。
+     */
     public static BYFreqCapResult checkRequest(String freqId) {
         return INSTANCE.checkRequest(freqId);
     }

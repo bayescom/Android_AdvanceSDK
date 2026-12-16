@@ -38,7 +38,7 @@ public interface BaseSetting {
     boolean isLoadAsync();//是否异步线程中 load
 //    boolean isCurrentGroupTimeOut();
 
-    void replaceCacheAdapter(String key,BaseParallelAdapter adapter);
+    void replaceCacheAdapter(String key, BaseParallelAdapter adapter);
 
     ViewGroup getAdContainer(); //广告承载布局，适用于开屏、信息流、banner、draw信息流
 

@@ -12,7 +12,7 @@ public class ElevenModel implements Serializable {
     public GMParams gmParams;
     public ServerRewardModel serverReward;
 
-    public String httpResult="";
+    public String httpResult = "";
 
     /**
      *

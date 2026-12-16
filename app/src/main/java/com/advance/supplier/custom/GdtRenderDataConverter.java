@@ -53,7 +53,6 @@ public class GdtRenderDataConverter implements AdvanceRFADData {
     }
 
 
-
     @Override
     public String getTitle() {
         try {

@@ -27,7 +27,7 @@ import java.util.HashMap;
 public class AdvanceConfig {
     public static final String AdvanceSdkVersion = AdvanceSDK.getVersion();
     public static final String AdvanceSdkRequestUrl = "http://cruiser.bayescom.cn/cruiser";
-//    public static final String AdvanceSdkRequestUrl = "http://121.36.19.28:10086/cruiser";
+    //    public static final String AdvanceSdkRequestUrl = "http://121.36.19.28:10086/cruiser";
     public static final String AdvanceSdkRequestUrlHttps = "https://cruiser.bayescom.cn/cruiser";
     public static final String SDK_ERR_REPORT_URL = "http://cruiser.bayescom.cn/sdkevent";
     public static final String SDK_ERR_REPORT_URL_HTTPS = "https://cruiser.bayescom.cn/sdkevent";
@@ -92,7 +92,7 @@ public class AdvanceConfig {
     //有效的渠道config配置信息，一般有此信息代表引入了对应的adapter库。 key为SDKid信息，value为config实例。
     public HashMap<String, AdvanceCustomInit> availableAdapterConfigMap = new HashMap<>();
     //可用的初始化类， key为SDKid信息，value为类名
-    public HashMap<String,String> availableInitClassMap = new HashMap<>();
+    public HashMap<String, String> availableInitClassMap = new HashMap<>();
     public boolean hasInitConfig = false;
     public ArrayList<AdvanceCustomADNModel> customADNList = new ArrayList<>();
 

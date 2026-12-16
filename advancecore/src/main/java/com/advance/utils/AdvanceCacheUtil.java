@@ -27,11 +27,15 @@ public class AdvanceCacheUtil {
 
     public static final String TAG = "[AdvanceCacheUtil] ";
 
-    /** 正在预加载的 cacheKey，防重复发起（同一 key 同一时刻只允许一个预加载请求）。 */
+    /**
+     * 正在预加载的 cacheKey，防重复发起（同一 key 同一时刻只允许一个预加载请求）。
+     */
     private static final Set<String> PRELOADING_KEYS =
             Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 
-    /** 该渠道当前是否存在未过期的缓存。 */
+    /**
+     * 该渠道当前是否存在未过期的缓存。
+     */
     public static boolean hasAliveCache(SdkSupplier supplier) {
         return getCachedSDKInf(supplier) != null;
     }

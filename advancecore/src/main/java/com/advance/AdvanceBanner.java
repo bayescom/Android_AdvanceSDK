@@ -173,6 +173,7 @@ public class AdvanceBanner extends AdvanceBaseAdspot implements BannerSetting {
     }
 
     public void adapterDidDislike() {
+        notifyInspectionAdClosed(); // 素材巡检：终止视频多帧会话
         BYThreadUtil.switchMainThread(new BYBaseCallBack() {
             @Override
             public void call() {
