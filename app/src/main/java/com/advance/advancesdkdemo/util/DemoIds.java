@@ -20,9 +20,9 @@ public class DemoIds {
                 result.splash = "10007770";
                 result.nativeExpress = "10007784";
 
-                result.reward = "10003102";
+                result.reward = "10016979";
                 result.interstitial = "10007786";
-                result.nativeCustom = "10003122";
+                result.nativeCustom = "10016978";
 
                 result.fullscreen = "";
                 result.draw = "";
